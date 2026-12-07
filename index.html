@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO and AI Search Report | Looker Studio layout, sample data | Vaibhav Kumar</title>
+<meta name="description" content="Monthly SEO and AI search report for a local service business: organic traffic, leads, Google Business Profile actions, keyword positions and AI assistant citations. Sample data.">
+<style>
+@font-face{font-family:"Source Sans 3";src:url(source-sans-3-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(source-sans-3-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+.viz-root{
+  color-scheme:light;
+  --canvas:#eef1f5;
+  --surface-1:#ffffff;
+  --border:#dde3ea;
+  --text-primary:#1d2733;
+  --text-secondary:#5d6b7a;
+  --grid:#e9edf2;
+  --series-1:#257de0;
+  --series-2:#f47230;
+  --series-3:#00b894;
+  --good:#006c10;
+  --good-bg:#e3f4e6;
+  --bad:#b4292a;
+  --bad-bg:#fbe7e7;
+  --focus:#2f6fde;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text-primary);font:400 16px/1.5 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px 20px}
+.bar h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em}
+.bar p{margin:2px 0 0;color:var(--text-secondary);font-size:15px}
+.controls{display:flex;gap:12px;flex-wrap:wrap}
+.controls label{display:grid;gap:2px;font-size:13px;color:var(--text-secondary);font-weight:600}
+.controls select{font:600 15px "Source Sans 3",sans-serif;color:var(--text-primary);border:1px solid var(--border);border-radius:6px;padding:7px 30px 7px 10px;background:#fff}
+.sample{color:#8a5a00;background:#fdf2dc;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-left:8px;white-space:nowrap}
+
+.grid{display:grid;gap:16px;margin-top:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.row2{grid-template-columns:1.6fr 1fr}
+.row3{grid-template-columns:1fr 1fr}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{margin:0 0 2px;font-size:17px;font-weight:600}
+.card .sub{margin:0 0 10px;color:var(--text-secondary);font-size:14px}
+.kpi .label{font-size:15px;color:var(--text-secondary);font-weight:600}
+.kpi .value{font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.delta{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;border-radius:999px;padding:2px 9px}
+.delta svg{width:12px;height:12px}
+.delta.up{color:var(--good);background:var(--good-bg)}
+.delta.down{color:var(--bad);background:var(--bad-bg)}
+.kpi .note{display:block;margin-top:6px;font-size:13.5px;color:var(--text-secondary)}
+.chart{position:relative;height:280px}
+.chart.short{height:240px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-top:1px solid var(--grid);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{border-top:0;color:var(--text-secondary);font-weight:600;font-size:14px}
+td.pg{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chg{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.chg svg{width:11px;height:11px}
+.chg.up{color:var(--good)}
+.chg.down{color:var(--bad)}
+.chg.flat{color:var(--text-secondary)}
+details{margin-top:10px;font-size:14px;color:var(--text-secondary)}
+details summary{cursor:pointer;font-weight:600}
+details table{margin-top:6px;font-size:14px}
+footer{color:var(--text-secondary);font-size:14px;margin:20px 0 8px;max-width:90ch}
+footer a{color:var(--text-primary)}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.row2,.row3{grid-template-columns:1fr}}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="viz-root">
+<div class="page">
+  <header class="bar">
+    <div>
+      <h1>SEO and AI Search Report<span class="sample">Sample data</span></h1>
+      <p>Fernhill Home Services, a fictional local service business. Same layout I build in Looker Studio.</p>
+    </div>
+    <div class="controls">
+      <label>Date range
+        <select id="range">
+          <option value="m">November 2026</option>
+          <option value="q">Last 90 days</option>
+          <option value="y">Last 12 months</option>
+        </select>
+      </label>
+      <label>Brand
+        <select id="brand">
+          <option value="all">All brands</option>
+          <option value="main">Fernhill Home Services</option>
+          <option value="pest">Fernhill Pest Control</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <section class="grid kpis" aria-label="Key numbers">
+    <div class="card kpi"><div class="label">Organic sessions</div><div class="value" id="k-sessions"></div><span class="delta up" id="d-sessions"></span><span class="note" id="n-sessions"></span></div>
+    <div class="card kpi"><div class="label">Leads from search</div><div class="value" id="k-leads"></div><span class="delta up" id="d-leads"></span><span class="note" id="n-leads"></span></div>
+    <div class="card kpi"><div class="label">Calls from Google Business Profile</div><div class="value" id="k-calls"></div><span class="delta up" id="d-calls"></span><span class="note">Tracked call numbers on the profile</span></div>
+    <div class="card kpi"><div class="label">AI assistant citations</div><div class="value" id="k-ai"></div><span class="delta up" id="d-ai"></span><span class="note">Tracked customer questions where the business is cited</span></div>
+  </section>
+
+  <section class="grid row2">
+    <div class="card">
+      <h2>Organic sessions by month</h2>
+      <p class="sub">This year against last year, from Google Analytics 4</p>
+      <div class="chart"><canvas id="c-sessions" role="img" aria-label="Line chart of organic sessions by month, this year and last year"></canvas></div>
+      <details><summary>View data table</summary><table id="t-sessions"></table></details>
+    </div>
+    <div class="card">
+      <h2>Leads by source</h2>
+      <p class="sub">Form fills and tracked calls, selected period</p>
+      <div class="chart"><canvas id="c-sources" role="img" aria-label="Bar chart of leads by source"></canvas></div>
+      <details><summary>View data table</summary><table id="t-sources"></table></details>
+    </div>
+  </section>
+
+  <section class="grid row3">
+    <div class="card">
+      <h2>Top landing pages</h2>
+      <p class="sub">Organic sessions and leads, selected period</p>
+      <table>
+        <thead><tr><th scope="col">Page</th><th scope="col">Sessions</th><th scope="col">Leads</th><th scope="col">Lead rate</th></tr></thead>
+        <tbody id="pages"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Keyword positions</h2>
+      <p class="sub">Google position from Search Console, change against last month</p>
+      <table>
+        <thead><tr><th scope="col">Keyword</th><th scope="col">Position</th><th scope="col">Change</th><th scope="col">Clicks</th></tr></thead>
+        <tbody id="keywords"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid row3">
+    <div class="card">
+      <h2>Google Business Profile actions</h2>
+      <p class="sub">Last 6 months</p>
+      <div class="chart short"><canvas id="c-gbp" role="img" aria-label="Grouped bar chart of profile calls, website clicks and direction requests by month"></canvas></div>
+      <details><summary>View data table</summary><table id="t-gbp"></table></details>
+    </div>
+    <div class="card">
+      <h2>AI assistant citations by assistant</h2>
+      <p class="sub">Out of 6 tracked customer questions each, checked monthly</p>
+      <div class="chart short"><canvas id="c-ai" role="img" aria-label="Bar chart of citations by AI assistant"></canvas></div>
+      <details><summary>View data table</summary><table id="t-ai"></table></details>
+    </div>
+  </section>
+
+  <footer>
+    In client work this report runs in Looker Studio, connected to Google Analytics 4, Search Console, Google Business Profile, call tracking and a monthly AI prompt tracker.
+    This public demo recreates the same layout with sample data, so no client data is shown. Built by Vaibhav Kumar.
+    Source: <a href="https://github.com/vaibhavkumar-WPDEV/seo-reporting-dashboard">github.com/vaibhavkumar-WPDEV/seo-reporting-dashboard</a>
+  </footer>
+</div>
+
+<script src="chart.umd.min.js"></script>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const C = {s1:css('--series-1'), s2:css('--series-2'), s3:css('--series-3'), grid:css('--grid'), text:css('--text-primary'), muted:css('--text-secondary'), surface:css('--surface-1')};
+Chart.defaults.font.family = '"Source Sans 3", system-ui, sans-serif';
+Chart.defaults.font.size = 13;
+Chart.defaults.color = C.muted;
+
+const UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 6h-9z" fill="currentColor"/></svg>';
+const DOWN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10L1.5 4h9z" fill="currentColor"/></svg>';
+const months = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const base = {
+  thisYear:[2810,2950,3120,3380,3610,3790,3920,4040,4180,4290,4078,4812],
+  lastYear:[2480,2510,2600,2720,2850,2990,3050,3110,3190,3260,3200,3330],
+  sources:[['Organic search',126],['Google Business Profile',92],['Direct',38],['AI assistants',14],['Referral sites',11]],
+  gbp:{months:['Jun','Jul','Aug','Sep','Oct','Nov'], calls:[168,175,181,190,196,214], web:[240,251,262,270,281,305], dir:[96,99,104,101,108,117]},
+  ai:[['ChatGPT',5],['Perplexity',5],['Gemini',4],['Google AI Overview',3]],
+  pages:[['/attic-insulation/',1210,41],['/roof-repair/',968,29],['/springfield/',742,18],['/crawlspace-encapsulation/',611,15],['/wildlife-removal/',488,12],['/blog/attic-insulation-cost/',433,6]],
+  keywords:[['attic insulation springfield',2,3,312],['roof repair springfield',4,2,188],['crawlspace encapsulation near me',6,4,97],['raccoon removal springfield',3,-1,141],['insulation contractor chatham',5,0,64],['blown in insulation cost',9,5,58]]
+};
+const RANGE = {m:{f:1,label:'vs October',n:'November 2026'}, q:{f:2.86,label:'vs previous 90 days',n:'Sep to Nov 2026'}, y:{f:10.4,label:'vs previous 12 months',n:'Dec 2025 to Nov 2026'}};
+const BRAND = {all:1, main:0.78, pest:0.22};
+
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function delta(el, pct, label){
+  el.className = 'delta ' + (pct >= 0 ? 'up' : 'down');
+  el.innerHTML = (pct >= 0 ? UP : DOWN) + (pct >= 0 ? '+' : '') + pct + '% ' + label;
+}
+
+
+const endLabels = {
+  id:'endLabels',
+  afterDatasetsDraw(chart, args, opts){
+    const {ctx} = chart;
+    ctx.save();
+    ctx.font = '600 13px "Source Sans 3", sans-serif';
+    ctx.fillStyle = C.text;
+    if (chart.config.type === 'line'){
+      chart.data.datasets.forEach((ds, i) => {
+        const meta = chart.getDatasetMeta(i);
+        const pt = meta.data[meta.data.length - 1];
+        if (!pt) return;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`${ds.label} ${fmt(ds.data[ds.data.length - 1])}`, pt.x, pt.y - 8);
+      });
+    } else if (opts && opts.values){
+      const ds = chart.data.datasets[0], meta = chart.getDatasetMeta(0);
+      meta.data.forEach((bar, j) => {
+        const v = ds.data[j];
+        if (chart.options.indexAxis === 'y'){ ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(fmt(v), bar.x + 6, bar.y); }
+        else { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(v + ' of 6', bar.x, bar.y - 6); }
+      });
+    }
+    ctx.restore();
+  }
+};
+Chart.register(endLabels);
+
+const gridOpts = {color:C.grid, drawTicks:false};
+const charts = {};
+function lineChart(){
+  const ctx = document.getElementById('c-sessions');
+  charts.sessions = new Chart(ctx, {
+    type:'line',
+    data:{labels:months, datasets:[
+      {label:'This year', data:[], borderColor:C.s1, backgroundColor:C.s1, borderWidth:2, pointRadius:0, pointHoverRadius:5, pointBorderColor:C.surface, pointBorderWidth:2, tension:0.25},
+      {label:'Last year', data:[], borderColor:C.s2, backgroundColor:C.s2, borderWidth:2, pointRadius:0, pointHoverRadius:5, pointBorderColor:C.surface, pointBorderWidth:2, tension:0.25, borderDash:[6,4]}
+    ]},
+    options:{responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}}, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c => ` ${c.dataset.label}: ${fmt(c.parsed.y)} sessions`}}},
+      scales:{x:{grid:{display:false}, border:{display:false}}, y:{beginAtZero:true, grid:gridOpts, border:{display:false}, ticks:{padding:8, callback:v => fmt(v)}}}}
+  });
+}
+function barH(id, key){
+  charts[key] = new Chart(document.getElementById(id), {
+    type:'bar',
+    data:{labels:[], datasets:[{label:'Leads', data:[], backgroundColor:C.s1, borderRadius:4, borderSkipped:'start', barThickness:16}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, layout:{padding:{right:36}},
+      plugins:{legend:{display:false}, endLabels:{values:true}, tooltip:{callbacks:{label:c => ` ${fmt(c.parsed.x)} leads`}}},
+      scales:{x:{beginAtZero:true, grid:gridOpts, border:{display:false}, ticks:{padding:6}}, y:{grid:{display:false}, border:{display:false}, ticks:{color:C.text}}}}
+  });
+}
+function gbpChart(){
+  charts.gbp = new Chart(document.getElementById('c-gbp'), {
+    type:'bar',
+    data:{labels:base.gbp.months, datasets:[
+      {label:'Calls', data:[], backgroundColor:C.s1, borderRadius:4, borderSkipped:'start', borderColor:C.surface, borderWidth:{left:1,right:1}},
+      {label:'Website clicks', data:[], backgroundColor:C.s2, borderRadius:4, borderSkipped:'start', borderColor:C.surface, borderWidth:{left:1,right:1}},
+      {label:'Directions', data:[], backgroundColor:C.s3, borderRadius:4, borderSkipped:'start', borderColor:C.surface, borderWidth:{left:1,right:1}}
+    ]},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{position:'top', align:'end', labels:{usePointStyle:true, pointStyle:'rectRounded', color:C.text}}},
+      scales:{x:{grid:{display:false}, border:{display:false}}, y:{beginAtZero:true, grid:gridOpts, border:{display:false}, ticks:{padding:6}}}}
+  });
+}
+function aiChart(){
+  charts.ai = new Chart(document.getElementById('c-ai'), {
+    type:'bar',
+    data:{labels:base.ai.map(a => a[0]), datasets:[{label:'Questions cited', data:base.ai.map(a => a[1]), backgroundColor:C.s3, borderRadius:4, borderSkipped:'start', barThickness:36}]},
+    options:{responsive:true, maintainAspectRatio:false, layout:{padding:{top:22}},
+      plugins:{legend:{display:false}, endLabels:{values:true}, tooltip:{callbacks:{label:c => ` Cited in ${c.parsed.y} of 6 questions`}}},
+      scales:{x:{grid:{display:false}, border:{display:false}, ticks:{color:C.text}}, y:{beginAtZero:true, max:6, grid:gridOpts, border:{display:false}, ticks:{stepSize:1, padding:6}}}}
+  });
+}
+function table(id, head, rows){
+  document.getElementById(id).innerHTML = `<thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function render(){
+  const r = RANGE[document.getElementById('range').value];
+  const b = BRAND[document.getElementById('brand').value];
+  const k = r.f * b;
+  const sessions = base.thisYear[11] * k, leads = 126 * k, calls = 214 * k;
+  document.getElementById('k-sessions').textContent = fmt(sessions);
+  document.getElementById('k-leads').textContent = fmt(leads);
+  document.getElementById('k-calls').textContent = fmt(calls);
+  document.getElementById('k-ai').textContent = (b === 0.22 ? 5 : 17) + ' of 24';
+  delta(document.getElementById('d-sessions'), r.f === 1 ? 18 : r.f < 3 ? 14 : 31, r.label);
+  delta(document.getElementById('d-leads'), r.f === 1 ? 22 : r.f < 3 ? 17 : 39, r.label);
+  delta(document.getElementById('d-calls'), r.f === 1 ? 9 : r.f < 3 ? 8 : 24, r.label);
+  delta(document.getElementById('d-ai'), b === 0.22 ? 25 : 70, 'vs first audit');
+  document.getElementById('n-sessions').textContent = r.n;
+  document.getElementById('n-leads').textContent = `${fmt(leads * 0.64)} forms and ${fmt(leads * 0.36)} calls`;
+
+  charts.sessions.data.datasets[0].data = base.thisYear.map(v => Math.round(v * b));
+  charts.sessions.data.datasets[1].data = base.lastYear.map(v => Math.round(v * b));
+  charts.sessions.update();
+  table('t-sessions', ['Month','This year','Last year'], months.map((m, i) => [m, fmt(base.thisYear[i] * b), fmt(base.lastYear[i] * b)]));
+
+  const src = base.sources.map(([n, v]) => [n, Math.round(v * k)]).sort((a, c) => c[1] - a[1]);
+  charts.sources.data.labels = src.map(s => s[0]);
+  charts.sources.data.datasets[0].data = src.map(s => s[1]);
+  charts.sources.update();
+  table('t-sources', ['Source','Leads'], src.map(s => [s[0], fmt(s[1])]));
+
+  charts.gbp.data.datasets[0].data = base.gbp.calls.map(v => Math.round(v * b));
+  charts.gbp.data.datasets[1].data = base.gbp.web.map(v => Math.round(v * b));
+  charts.gbp.data.datasets[2].data = base.gbp.dir.map(v => Math.round(v * b));
+  charts.gbp.update();
+  table('t-gbp', ['Month','Calls','Website clicks','Directions'], base.gbp.months.map((m, i) => [m, fmt(base.gbp.calls[i] * b), fmt(base.gbp.web[i] * b), fmt(base.gbp.dir[i] * b)]));
+  table('t-ai', ['Assistant','Questions cited'], base.ai.map(a => [a[0], a[1] + ' of 6']));
+
+  document.getElementById('pages').innerHTML = base.pages.map(([p, s, l]) => {
+    const ss = s * k, ll = l * k;
+    return `<tr><td class="pg">${p}</td><td>${fmt(ss)}</td><td>${fmt(ll)}</td><td>${(ll / ss * 100).toFixed(1)}%</td></tr>`;
+  }).join('');
+  document.getElementById('keywords').innerHTML = base.keywords.map(([kw, pos, ch, cl]) => {
+    const cls = ch > 0 ? 'up' : ch < 0 ? 'down' : 'flat';
+    const txt = ch > 0 ? `${UP}up ${ch}` : ch < 0 ? `${DOWN}down ${-ch}` : 'no change';
+    return `<tr><td>${kw}</td><td>${pos}</td><td><span class="chg ${cls}">${txt}</span></td><td>${fmt(cl * k)}</td></tr>`;
+  }).join('');
+}
+
+lineChart(); barH('c-sources', 'sources'); gbpChart(); aiChart();
+document.getElementById('range').addEventListener('change', render);
+document.getElementById('brand').addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
